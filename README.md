@@ -15,11 +15,11 @@ workflows.
 
 ### Codex Log Monitor
 
-Start recurring, read-only runtime log monitoring with a Codex sub-agent. The
-child runs for at least one hour, reports new issues and immediately resumes
-monitoring, then asks the parent whether to continue at the one-hour boundary.
-If log authority is not supplied, it is resolved and documented through the
-governing `AGENTS.md` before the monitoring clock starts.
+Start one direct Codex sub-agent for recurring, non-mutating runtime log
+monitoring. The child distills new issues for the parent, immediately resumes
+monitoring, stays quiet on clean cycles, and asks whether to continue after at
+least one real hour. If log authority is not supplied, it is resolved and
+documented through the governing `AGENTS.md` before the first query.
 [Documentation](skills/codex-log-monitor/README.md) ·
 [Skill file](skills/codex-log-monitor/SKILL.md).
 

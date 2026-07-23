@@ -4,13 +4,13 @@
 
 ### Ship the change. Keep the evidence.
 
-**A Codex-native skill that gives runtime logs their own persistent, read-only
-watcher—while the main agent keeps working.**
+**A Codex-native skill that gives runtime logs their own persistent,
+non-mutating observer and active reporter—while the main agent keeps working.**
 
 <p>
   <img alt="Codex native" src="https://img.shields.io/badge/Codex-native-111827?style=for-the-badge&logo=openai&logoColor=white">
   <img alt="One hour minimum" src="https://img.shields.io/badge/monitor-%E2%89%A5_1_hour-7C3AED?style=for-the-badge">
-  <img alt="Read only" src="https://img.shields.io/badge/mode-read--only-059669?style=for-the-badge">
+  <img alt="Non-mutating" src="https://img.shields.io/badge/mode-non--mutating-059669?style=for-the-badge">
   <img alt="Recurring checks" src="https://img.shields.io/badge/cadence-60_seconds-0284C7?style=for-the-badge">
 </p>
 
@@ -29,13 +29,20 @@ Codex Log Monitor creates one dedicated monitoring child that:
 
 - starts its first bounded query as soon as log authority is proven;
 - checks recurring deltas every 60 seconds for at least one hour;
-- sends new issues to the parent immediately;
+- distills new issues into decision-relevant evidence;
+- sends essential findings to the parent immediately;
 - returns directly to monitoring after every report;
 - keeps clean cycles quiet;
 - asks the parent whether to continue at each one-hour boundary;
 - keeps monitoring while it waits for the answer.
 
 An alert is a message, not a finish line.
+
+> [!NOTE]
+> **Non-mutating describes access to the monitored runtime, logs, and
+> repository—not communication.** Reporting to the parent is required. The
+> child may read and synthesize evidence, but it may not remediate, restart,
+> deploy, edit, or delete anything.
 
 ## Install
 
@@ -64,13 +71,14 @@ flowchart TD
     E --> F{"Usable source found?"}
     F -- "No" --> G["LOG_SOURCE_REQUIRED → parent"]
     G --> H["Parent verifies source and updates AGENTS.md"]
-    H --> I["Start or resume child goal"]
+    H --> I["Start or resume one direct child"]
     F -- "Yes" --> I
     D -- "Yes" --> I
     I --> J["First bounded query"]
-    J --> K["Recurring 60-second cycles"]
-    K --> L{"New issue or blocker?"}
-    L -- "Yes" --> M["Notify parent immediately"]
+    J --> L{"New issue or blocker?"}
+    K["Wait for next real 60-second deadline"] --> R["Run and count one bounded query"]
+    R --> L{"New issue or blocker?"}
+    L -- "Yes" --> M["Send distilled report immediately"]
     M --> K
     L -- "No" --> N{"One hour reached?"}
     N -- "No" --> K
@@ -80,20 +88,25 @@ flowchart TD
     P -- "STOP" --> Q["Final continuity report"]
 ```
 
-The same child owns the full lifecycle. It does not spawn a fresh agent tree
-for every cycle, reset its deduplication watermark after alerts, or stop while
-the parent investigates.
+The parent starts the monitor directly. The monitor never invokes this skill
+again or spawns another agent. The same child owns the full lifecycle without
+resetting its deduplication watermark after alerts or stopping while the parent
+investigates.
 
 ## The operating contract
 
 | Property | Contract |
 | --- | --- |
 | Activation | Start immediately when Codex invokes the skill |
-| Agent | One goal-backed `log_debugger` child |
+| Topology | Parent → one direct goal-backed `log_debugger`; no nested child |
+| Target access | Non-mutating log and source-health queries only |
+| Reporting | Active outbound synthesis to the parent is required |
 | Duration | At least 3,600 seconds and 60 completed cycles |
-| Cadence | One bounded cycle every 60 seconds |
+| Cadence | One real bounded query every 60 seconds |
+| Cycle accounting | Count queries, never agent turns or goal continuations |
 | Alerts | Send only new or materially changed findings |
 | After reporting | Return directly to monitoring |
+| Clean cycles | Stay inside the monitoring turn; emit no heartbeat |
 | Renewal | Ask the parent at each one-hour boundary |
 | While awaiting renewal | Keep monitoring without a coverage gap |
 | Completion | Stop only after explicit `STOP` or an explicit user stop |
@@ -129,7 +142,9 @@ one-hour monitoring clock begins only after the first successful query.
 Logs: WARN
 
 Issues:
-- ERROR 18:35:03 api - database connection timed out
+- ERROR 18:35:03 api - database connection timed out; impact: requests may
+  fail; evidence: three timeouts in the bounded window; confidence: high;
+  fingerprint: api-db-timeout
 
 Checked:
 - application logs: WARN, last 75 seconds, collector current
@@ -142,6 +157,9 @@ Sources:
 
 Blocked:
 - none
+
+Parent action:
+- inspect database connection-pool saturation; no remediation authorized
 ```
 
 Raw log dumps, secrets, and unnecessary personal content stay out of the
@@ -165,9 +183,11 @@ The monitor continues running while the parent decides.
 
 ## Safety model
 
-The child is deliberately boring about permissions:
+The child is deliberately boring about target-system permissions and precise
+about communication:
 
-- read-only log and source-health queries;
+- non-mutating log and source-health queries;
+- distilled outbound reports for new findings, blockers, and renewal;
 - bounded windows and result limits;
 - no service starts, stops, restarts, builds, or deploys;
 - no browser reloads, state clearing, or data deletion;
@@ -179,6 +199,7 @@ The child is deliberately boring about permissions:
 
 - OpenAI Codex with sub-agents and collaboration messaging.
 - Native goal lifecycle support.
+- A wait mechanism capable of keeping one monitoring turn alive across cycles.
 - Read access to the authoritative log source.
 - A repository or runtime with a resolvable log contract.
 

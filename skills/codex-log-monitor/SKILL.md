@@ -1,13 +1,18 @@
 ---
 name: codex-log-monitor
-description: Start a dedicated read-only Codex log-monitoring sub-agent on activation, establish missing log authority in the governing AGENTS.md, run recurring bounded checks for at least one hour, immediately relay new issues without stopping, and ask the parent whether to continue at each one-hour boundary. Use after runtime changes, when a user asks to check, inspect, tail, watch, or monitor logs, or when independent live-log validation should continue while the parent does other work.
+description: Start one direct Codex log-monitoring sub-agent that uses non-mutating log and health queries, distills decision-relevant findings for the parent, and resumes recurring bounded checks immediately after every report. Resolve log authority from explicit input or the governing AGENTS.md, monitor for at least one real hour at a 60-second cadence, keep clean cycles silent, and ask whether to continue at each one-hour boundary. Use after runtime changes, when a user asks to check, inspect, tail, watch, or monitor logs, or when independent live-log validation should continue while the parent does other work.
 ---
 
 # Codex Log Monitor
 
-On activation, immediately delegate recurring log inspection to one read-only
-sub-agent. Keep source discovery, repository edits, renewal decisions, and
-final synthesis with the parent.
+On activation, immediately delegate recurring log inspection to one direct
+sub-agent. The child is non-mutating against the monitored runtime, log
+sources, and repository; it is not silent. It must distill decision-relevant
+findings, send them to the parent immediately, and resume monitoring without
+waiting for acknowledgement.
+
+Keep source discovery, repository edits, renewal decisions, and final
+user-facing synthesis with the parent.
 
 Activation means the first Codex turn in which this skill is invoked, not skill
 installation. A skill cannot launch an install-time daemon by itself.
@@ -31,6 +36,12 @@ A usable contract identifies:
 - fallback sources and their authority limits;
 - sensitive fields that must be redacted.
 
+A plausible command discovered in compose files, package scripts, or general
+runtime documentation is only a candidate. If any required field is missing,
+the child must send `LOG_SOURCE_REQUIRED` before its first log query. The
+parent must verify and document the complete contract before monitoring
+begins; do not query first and backfill `AGENTS.md` afterward.
+
 Treat an empty buffer as `UNKNOWN` unless source reachability, collector health,
 and freshness are proven for the stated window.
 
@@ -44,21 +55,30 @@ and freshness are proven for the stated window.
 3. Check the current agent tree for a live monitor with the same project,
    environment, and scope. Reuse it when present; never create duplicate
    monitors for the same authority.
-4. Otherwise spawn one goal-backed sub-agent with
-   `agent_type: "log_debugger"` when available. Use a read-only general
-   sub-agent only when it supports the same recurring lifecycle. Do not
-   delegate final status.
+4. Otherwise spawn one direct goal-backed sub-agent with
+   `agent_type: "log_debugger"` when available. The parent running this skill
+   must fill and pass the Child Contract directly. Do not ask the child to
+   invoke `$codex-log-monitor`; that can create a coordinator child which then
+   spawns a second monitor. The monitoring child must not spawn sub-agents.
+   Use a non-mutating general sub-agent only when it supports the same
+   recurring lifecycle. Do not delegate final user-facing status.
 5. Give the child an explicit log contract when one is already available.
    Otherwise require it to read the governing `AGENTS.md` files before running
    any log command.
 6. If the child reports `LOG_SOURCE_REQUIRED`, establish the authority using
    the recovery workflow below, document it, then use `followup_task` on the
-   same child or dispatch one replacement child.
+   same child. Dispatch a replacement only after the original child is
+   confirmed stopped.
 7. Keep the child handle. Respond promptly to every
    `MONITOR_RENEWAL_REQUIRED` message with `CONTINUE <seconds>` or `STOP`. If
    the decision requires the user, ask while the child keeps monitoring.
-8. Verify surprising failures against the named primary source. Synthesize the
+8. Do not poll, interrupt, or re-prompt the child once per cadence interval.
+   The child owns recurrence. Intervene only for a reported blocker, renewal,
+   explicit stop, or missing progress lasting more than two cadence intervals.
+   Never interrupt an in-progress wait merely to request status.
+9. Verify surprising failures against the named primary source. Synthesize the
    result for the user using the report contract without ending the child goal.
+   Do not mirror clean-cycle messages to the user.
 
 If Codex sub-agents or native goals are unavailable, report that blocker. Do
 not silently replace the required recurring check with a parent-only or
@@ -69,12 +89,15 @@ one-shot check.
 Give the child this task, filled with current values:
 
 ```text
-/goal: Monitor the request-relevant runtime logs read-only for at least 3,600
-seconds. Run the first bounded query immediately after resolving log authority,
-then start each later cycle on a 60-second cadence. Send every new issue or
-observability blocker to the parent immediately and return directly to
-monitoring. Do not wait for acknowledgement and do not finish because an issue
-was reported.
+/goal: Monitor the request-relevant runtime logs with non-mutating queries for
+at least 3,600 real seconds. You are the single direct monitoring child. Do not
+invoke $codex-log-monitor and do not spawn another agent.
+
+Run the first bounded query immediately after resolving log authority, then
+start each later cycle on a real 60-second wall-clock cadence. Distill every
+new or materially changed issue or observability blocker, send the essential
+information to the parent immediately, and return directly to monitoring. Do
+not wait for acknowledgement and do not finish because an issue was reported.
 
 Project root: <absolute path>
 Environment: <local, staging, production, or other>
@@ -99,11 +122,30 @@ Query bounded deltas with a small overlap and keep a timestamp/fingerprint
 watermark so repeated cycles do not duplicate alerts. Start cycles from the
 original schedule, not 60 seconds after the previous query ends.
 
+Keep one long-lived monitoring turn active across cycles when the available
+tools support it. Wait until the next scheduled deadline, run the bounded
+query, inspect the result, and repeat without returning a final answer. If the
+runtime forces goal continuations between cycles, persist the next deadline
+and watermark, wait until that real deadline, and only then run and count the
+next query. A goal continuation, parent message, status check, or elapsed chat
+turn is never a completed monitoring cycle.
+
 After every issue or observability-blocker report, continue the same goal
-immediately. After every parent message except `STOP`, return directly to
-monitoring. A report is never a completion condition. Keep clean cycles quiet.
+immediately. Send findings through collaboration messaging when available;
+reporting is an allowed and required outbound action, not a mutation of the
+monitored system. After every parent message except `STOP`, return directly to
+monitoring. A report is never a completion condition.
+
+Keep clean cycles silent. Do not send or return `No new issue`, `.`, clean
+progress snapshots, or other heartbeat messages. Do not end the monitoring
+turn after a clean cycle.
+
 If missing authority makes log queries unsafe, keep the goal active while the
 parent resolves `LOG_SOURCE_REQUIRED`, then start the first cycle immediately.
+If source access later fails, report the blocker once, attempt the same
+documented read-only source with the required approval or documented fallback,
+and resume from the same watermark. Do not count blocked intervals or
+parent-proxied checks as successful child cycles.
 
 After at least 3,600 seconds and 60 completed cycles, send
 MONITOR_RENEWAL_REQUIRED with elapsed time, completed cycles, maximum cadence
@@ -120,9 +162,10 @@ must not mark it complete until the parent says `STOP` or relays an explicit
 user stop.
 
 When collaboration messaging is available, require the child to send
-`LOG_SOURCE_REQUIRED`, new issues, observability blockers, and renewal requests
-to the parent immediately. If messaging is unavailable, report that as a
-blocker because the required recurring parent check-in cannot be completed.
+`LOG_SOURCE_REQUIRED`, distilled new or changed issues, observability blockers,
+and renewal requests to the parent immediately. If messaging is unavailable,
+report that as a blocker because the required recurring parent check-in cannot
+be completed.
 
 ## Recover Missing Log Authority
 
@@ -171,29 +214,37 @@ check, inspect, query, status, tail, watch, or monitor:
 1. Run the first bounded query immediately after authority is proven. Start the
    one-hour clock with that successful query; source-discovery time does not
    count toward monitoring coverage.
-2. Run at least 60 cycles over at least 3,600 seconds. Use one child for the
-   entire lifecycle; do not spawn a new child tree each minute.
-3. Notify the parent only for new or materially changed issues, source-health
+2. Run at least 60 real bounded-query cycles over at least 3,600 seconds. Count
+   a cycle only after the scheduled query completes; never count agent turns,
+   goal continuations, status messages, or parent prompts.
+3. Use one direct child for the entire lifecycle. The parent must not create a
+   coordinator child, and the monitor must not spawn another agent.
+4. Notify the parent only for new or materially changed issues, source-health
    regressions, observability blockers, and the one-hour renewal boundary.
-4. After sending any notification, return directly to the scheduled monitoring
+5. After sending any notification, return directly to the scheduled monitoring
    loop. Never wait for the parent to acknowledge an issue report.
-5. At the one-hour boundary, ask the parent whether to continue, but keep
+6. On clean cycles, stay in the monitoring turn and emit no parent-facing
+   status or final answer.
+7. At the one-hour boundary, ask the parent whether to continue, but keep
    monitoring until the parent explicitly replies `STOP`.
-6. On `CONTINUE <seconds>`, extend the same goal and preserve source handles,
+8. On `CONTINUE <seconds>`, extend the same goal and preserve source handles,
    schedule, and deduplication watermarks.
-7. On `STOP`, send the final report and complete the goal.
+9. On `STOP`, send the final report and complete the goal.
 
 An issue does not authorize remediation and is never a stop condition.
 
 ## Report Contract
 
-Require the child to return:
+Require the child to send this distilled report for each new or materially
+changed finding:
 
 ```text
 Logs: PASS | WARN | FAIL | UNKNOWN | BLOCKED
 
 Issues:
-- <severity> <timestamp> <service/surface> - <summary>
+- <severity> <timestamp> <service/surface> - <symptom>; impact: <why it
+  matters>; evidence: <minimal specific evidence>; confidence: <high, medium,
+  or low>; fingerprint: <stable deduplication key>
 
 Checked:
 - <source/surface>: <status>, <window>, <freshness evidence>
@@ -209,6 +260,10 @@ Sources:
 
 Blocked:
 - <none or exact missing access, handle, service, or tool>
+
+Parent action:
+- <none, verify a named surface, investigate a likely owner, or provide exact
+  missing authority; never perform remediation without authorization>
 ```
 
 Use this renewal message at each one-hour boundary:
@@ -231,10 +286,16 @@ personal or message content.
 ## Hard Stops
 
 - Do not infer a log location from convention alone.
+- Do not query a candidate source and backfill its authority afterward.
+- Do not ask the monitoring child to invoke this skill.
+- Do not let the monitoring child spawn another agent.
 - Do not let the child edit `AGENTS.md` or any repository file.
 - Do not run unbounded log dumps or indefinite tails.
 - Do not start collectors or services as part of a read-only check.
 - Do not report `PASS` from stale, unreachable, or unproven collection paths.
+- Do not count chat turns, goal continuations, or status messages as cycles.
+- Do not emit clean-cycle status, heartbeat, or final messages to the parent.
+- Do not interrupt an in-progress cadence wait merely to request status.
 - Do not finish after reporting an issue, blocker, or interim status.
 - Do not wait for acknowledgement before resuming the next monitoring cycle.
 - Do not stop at the one-hour boundary until the parent explicitly says
