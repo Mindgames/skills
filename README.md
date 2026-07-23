@@ -17,9 +17,10 @@ workflows.
 
 Start one direct Codex sub-agent for recurring, non-mutating runtime log
 monitoring. The child distills new issues for the parent, immediately resumes
-monitoring, stays quiet on clean cycles, and asks whether to continue after at
-least one real hour. If log authority is not supplied, it is resolved and
-documented through the governing `AGENTS.md` before the first query.
+monitoring, and never blocks the main agent's original task or handoff. Clean
+cycles stay quiet; renewal happens after at least one real hour. If log
+authority is not supplied, it is resolved and documented through the governing
+`AGENTS.md` before the first query.
 [Documentation](skills/codex-log-monitor/README.md) ·
 [Skill file](skills/codex-log-monitor/SKILL.md).
 

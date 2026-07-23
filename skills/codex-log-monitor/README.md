@@ -4,8 +4,8 @@
 
 ### Ship the change. Keep the evidence.
 
-**A Codex-native skill that gives runtime logs their own persistent,
-non-mutating observer and active reporter—while the main agent keeps working.**
+**A Codex-native background observer that keeps watching runtime logs without
+blocking the main agent's mission or handoff.**
 
 <p>
   <img alt="Codex native" src="https://img.shields.io/badge/Codex-native-111827?style=for-the-badge&logo=openai&logoColor=white">
@@ -33,6 +33,7 @@ Codex Log Monitor creates one dedicated monitoring child that:
 - sends essential findings to the parent immediately;
 - returns directly to monitoring after every report;
 - keeps clean cycles quiet;
+- never blocks the main task's implementation or final response;
 - asks the parent whether to continue at each one-hour boundary;
 - keeps monitoring while it waits for the answer.
 
@@ -63,29 +64,23 @@ Use $codex-log-monitor to monitor the API logs while I continue working.
 ## How it works
 
 ```mermaid
-flowchart TD
-    A["Skill activates"] --> B{"Matching monitor already active?"}
-    B -- "Yes" --> C["Reuse the existing child"]
-    B -- "No" --> D{"Log authority supplied?"}
-    D -- "No" --> E["Child reads governing AGENTS.md"]
-    E --> F{"Usable source found?"}
-    F -- "No" --> G["LOG_SOURCE_REQUIRED → parent"]
-    G --> H["Parent verifies source and updates AGENTS.md"]
-    H --> I["Start or resume one direct child"]
-    F -- "Yes" --> I
-    D -- "Yes" --> I
-    I --> J["First bounded query"]
-    J --> L{"New issue or blocker?"}
-    K["Wait for next real 60-second deadline"] --> R["Run and count one bounded query"]
-    R --> L{"New issue or blocker?"}
-    L -- "Yes" --> M["Send distilled report immediately"]
-    M --> K
-    L -- "No" --> N{"One hour reached?"}
-    N -- "No" --> K
-    N -- "Yes" --> O["MONITOR_RENEWAL_REQUIRED"]
-    O --> P{"Parent decision"}
-    P -- "CONTINUE" --> K
-    P -- "STOP" --> Q["Final continuity report"]
+flowchart LR
+    A["Skill activates"] --> B["Start or reuse one direct monitor"]
+    B --> P["Parent resumes primary mission"]
+    P --> Q["Implement and verify"]
+    Q --> Z["Deliver primary result immediately"]
+
+    B --> C["Child resolves documented log authority"]
+    C --> D["Run bounded query on real cadence"]
+    D --> E{"New finding?"}
+    E -- "Yes" --> F["Send distilled report"]
+    F --> D
+    E -- "No" --> D
+    D --> G{"One-hour boundary?"}
+    G -- "No" --> D
+    G -- "Yes" --> H["Request renewal in later check-in"]
+    H -- "Continue" --> D
+    H -- "Stop" --> I["Final continuity report"]
 ```
 
 The parent starts the monitor directly. The monitor never invokes this skill
@@ -93,12 +88,20 @@ again or spawns another agent. The same child owns the full lifecycle without
 resetting its deduplication watermark after alerts or stopping while the parent
 investigates.
 
+The two branches are independent. The parent delivers the original task as
+soon as that work is complete; it never waits for the monitor's hour or cycle
+target. If Codex cannot preserve the child after that handoff, the monitor
+reports `BACKGROUND_MONITOR_UNSUPPORTED` and stops instead of trapping the
+parent in a supervision loop.
+
 ## The operating contract
 
 | Property | Contract |
 | --- | --- |
 | Activation | Start immediately when Codex invokes the skill |
 | Topology | Parent → one direct goal-backed `log_debugger`; no nested child |
+| Primary mission | Never blocked, delayed, or replaced by monitoring |
+| Parent handoff | Deliver as soon as the original task is complete |
 | Target access | Non-mutating log and source-health queries only |
 | Reporting | Active outbound synthesis to the parent is required |
 | Duration | At least 3,600 seconds and 60 completed cycles |
@@ -111,6 +114,7 @@ investigates.
 | While awaiting renewal | Keep monitoring without a coverage gap |
 | Completion | Stop only after explicit `STOP` or an explicit user stop |
 | Source authority | Explicit input or the governing `AGENTS.md` |
+| Unsupported background | Report the limitation and stop; never simulate it |
 
 ## Log authority contract
 
@@ -200,6 +204,7 @@ about communication:
 - OpenAI Codex with sub-agents and collaboration messaging.
 - Native goal lifecycle support.
 - A wait mechanism capable of keeping one monitoring turn alive across cycles.
+- Child activity that can continue after the parent delivers its primary result.
 - Read access to the authoritative log source.
 - A repository or runtime with a resolvable log contract.
 

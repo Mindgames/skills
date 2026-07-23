@@ -1,4 +1,4 @@
 interface:
   display_name: "Codex Log Monitor"
-  short_description: "Run recurring one-hour log monitoring"
-  default_prompt: "Use $codex-log-monitor to start one direct non-mutating log monitor for one real hour, send distilled issues immediately, keep clean cycles silent, resume after every report, and ask whether to continue."
+  short_description: "Monitor logs without blocking primary work"
+  default_prompt: "Use $codex-log-monitor to start one direct background log monitor that reports distilled issues without delaying my primary task or final response."

@@ -1,6 +1,6 @@
 ---
 name: codex-log-monitor
-description: Start one direct Codex log-monitoring sub-agent that uses non-mutating log and health queries, distills decision-relevant findings for the parent, and resumes recurring bounded checks immediately after every report. Resolve log authority from explicit input or the governing AGENTS.md, monitor for at least one real hour at a 60-second cadence, keep clean cycles silent, and ask whether to continue at each one-hour boundary. Use after runtime changes, when a user asks to check, inspect, tail, watch, or monitor logs, or when independent live-log validation should continue while the parent does other work.
+description: Start one direct background Codex log-monitoring sub-agent that uses non-mutating queries, distills findings for the parent, and never delays the parent's primary task or final response. Resolve log authority from explicit input or the governing AGENTS.md, monitor for at least one real hour at a 60-second cadence, keep clean cycles silent, resume immediately after reports, and ask whether to continue at each hour boundary. Use after runtime changes, when a user asks to check, inspect, tail, watch, or monitor logs, or when independent live-log validation should continue while the parent works.
 ---
 
 # Codex Log Monitor
@@ -16,6 +16,25 @@ user-facing synthesis with the parent.
 
 Activation means the first Codex turn in which this skill is invoked, not skill
 installation. A skill cannot launch an install-time daemon by itself.
+
+## Primary Mission Invariant
+
+Treat monitoring as a background sidecar, never as a completion gate for the
+user's original request.
+
+- Immediately resume the primary task after starting or reusing the child.
+- Never classify the child's one-hour duration, cycle count, clean status, or
+  renewal boundary as remaining parent work.
+- Deliver the primary result as soon as its own implementation, verification,
+  and handoff criteria are satisfied. Do not wait for monitoring to finish.
+- Let a new finding interrupt the primary workflow only when it materially
+  affects the requested result or requires parent action. Monitoring does not
+  authorize remediation or broader scope.
+- Let renewal arrive as a later parent continuation or check-in after the
+  primary result has been delivered.
+- If the host cannot keep the child active after the parent responds, stop the
+  monitor and report `BACKGROUND_MONITOR_UNSUPPORTED`. Never keep the parent
+  turn open, poll repeatedly, or emit heartbeats to simulate background work.
 
 ## Source Gate
 
@@ -62,21 +81,24 @@ and freshness are proven for the stated window.
    spawns a second monitor. The monitoring child must not spawn sub-agents.
    Use a non-mutating general sub-agent only when it supports the same
    recurring lifecycle. Do not delegate final user-facing status.
-5. Give the child an explicit log contract when one is already available.
+5. Immediately resume the parent's primary task after dispatch. Do not wait for
+   the first child result or any later cycle before continuing implementation.
+6. Give the child an explicit log contract when one is already available.
    Otherwise require it to read the governing `AGENTS.md` files before running
    any log command.
-6. If the child reports `LOG_SOURCE_REQUIRED`, establish the authority using
+7. If the child reports `LOG_SOURCE_REQUIRED`, establish the authority using
    the recovery workflow below, document it, then use `followup_task` on the
    same child. Dispatch a replacement only after the original child is
    confirmed stopped.
-7. Keep the child handle. Respond promptly to every
+8. Keep the child handle. Respond promptly to every
    `MONITOR_RENEWAL_REQUIRED` message with `CONTINUE <seconds>` or `STOP`. If
-   the decision requires the user, ask while the child keeps monitoring.
-8. Do not poll, interrupt, or re-prompt the child once per cadence interval.
+   the primary response has already been delivered, handle renewal as a later
+   check-in; never delay the earlier handoff.
+9. Do not poll, interrupt, or re-prompt the child once per cadence interval.
    The child owns recurrence. Intervene only for a reported blocker, renewal,
    explicit stop, or missing progress lasting more than two cadence intervals.
    Never interrupt an in-progress wait merely to request status.
-9. Verify surprising failures against the named primary source. Synthesize the
+10. Verify surprising failures against the named primary source. Synthesize the
    result for the user using the report contract without ending the child goal.
    Do not mirror clean-cycle messages to the user.
 
@@ -129,6 +151,17 @@ runtime forces goal continuations between cycles, persist the next deadline
 and watermark, wait until that real deadline, and only then run and count the
 next query. A goal continuation, parent message, status check, or elapsed chat
 turn is never a completed monitoring cycle.
+
+Do not require the parent to remain active while you wait. If the host cannot
+preserve this child goal after the parent returns its primary result, send
+`BACKGROUND_MONITOR_UNSUPPORTED`, complete the monitoring goal, and stop.
+Never create rapid continuation turns, empty finals, or parent-supervision
+loops as a substitute for background execution.
+
+Treat more than one continuation before the next scheduled deadline, or three
+consecutive child turns without a completed scheduled query, as unsupported
+background execution. Send `BACKGROUND_MONITOR_UNSUPPORTED` and stop instead
+of consuming more turns or tokens on orchestration retries.
 
 After every issue or observability-blocker report, continue the same goal
 immediately. Send findings through collaboration messaging when available;
@@ -219,17 +252,20 @@ check, inspect, query, status, tail, watch, or monitor:
    goal continuations, status messages, or parent prompts.
 3. Use one direct child for the entire lifecycle. The parent must not create a
    coordinator child, and the monitor must not spawn another agent.
-4. Notify the parent only for new or materially changed issues, source-health
+4. Run independently of the parent lifecycle. Parent task completion is never
+   a reason to stop, and monitor completion is never required before the parent
+   returns the primary result.
+5. Notify the parent only for new or materially changed issues, source-health
    regressions, observability blockers, and the one-hour renewal boundary.
-5. After sending any notification, return directly to the scheduled monitoring
+6. After sending any notification, return directly to the scheduled monitoring
    loop. Never wait for the parent to acknowledge an issue report.
-6. On clean cycles, stay in the monitoring turn and emit no parent-facing
+7. On clean cycles, stay in the monitoring turn and emit no parent-facing
    status or final answer.
-7. At the one-hour boundary, ask the parent whether to continue, but keep
+8. At the one-hour boundary, ask the parent whether to continue, but keep
    monitoring until the parent explicitly replies `STOP`.
-8. On `CONTINUE <seconds>`, extend the same goal and preserve source handles,
+9. On `CONTINUE <seconds>`, extend the same goal and preserve source handles,
    schedule, and deduplication watermarks.
-9. On `STOP`, send the final report and complete the goal.
+10. On `STOP`, send the final report and complete the goal.
 
 An issue does not authorize remediation and is never a stop condition.
 
@@ -287,6 +323,10 @@ personal or message content.
 
 - Do not infer a log location from convention alone.
 - Do not query a candidate source and backfill its authority afterward.
+- Do not let monitoring delay or replace the parent's primary mission.
+- Do not treat monitor duration, cycle count, or renewal as remaining parent
+  work.
+- Do not keep the parent turn open to simulate unsupported background work.
 - Do not ask the monitoring child to invoke this skill.
 - Do not let the monitoring child spawn another agent.
 - Do not let the child edit `AGENTS.md` or any repository file.
