@@ -46,5 +46,20 @@ Provide a repeatable commit-and-push workflow that runs lint/build checks first 
        - `## Related issue`
        - `Fixes #<issue-number>`
      - Include test results and any warnings in Testing/Notes.
-     - Run `gh pr create --title "<branch>: <summary>" --body "<filled template>"` (add `--draft` if requested) and share the PR link.
+     - Never use inline `--body "<...>"` for multiline Markdown.
+     - Write the PR body to a temp file with a quoted heredoc and use `--body-file`:
+       - `BODY_FILE=$(mktemp)`
+       - `cat > "$BODY_FILE" <<'EOF'` ... `EOF`
+       - `gh pr create --title "<branch>: <summary>" --body-file "$BODY_FILE"` (add `--draft` if requested)
+       - `rm -f "$BODY_FILE"`
+     - Share the PR link.
+     - Verify linkage is active before reporting success:
+       - `gh pr view <pr-number> --json closingIssuesReferences --jq '.closingIssuesReferences[].number'`
+       - Confirm `<issue-number>` is present.
+    - If the issue must stay open, replace `Fixes` with `Refs` and clearly state why it is non-closing.
     - If `gh` is unavailable, explain how to proceed or skip PR creation.
+
+## Hard rules
+
+- Never use unquoted heredocs (`<<EOF`) for Markdown payloads.
+- Never place Markdown backticks inside double-quoted shell variables when composing PR text.

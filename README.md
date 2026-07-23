@@ -1,25 +1,36 @@
-```text
-   ____ ___ _____ _   _ _   _ ____    ____  _  _____ _     _     ____
-  / ___|_ _|_   _| | | | | | | __ )  / ___|| |/ /_ _| |   | |   / ___|
- | |  _ | |  | | | |_| | | | |  _ \  \___ \| ' / | || |   | |   \___ \
- | |_| || |  | | |  _  | |_| | |_) |  ___) | . \ | || |___| |___ ___) |
-  \____|___| |_| |_| |_|\___/|____/  |____/|_|\_\___|_____|_____|____/
+# Agent Skills
+
+Community-ready skills for high-leverage agent operations and GitHub delivery
+workflows.
+
+## Compatibility
+
+- **Codex-native skills** use Codex sub-agents, collaboration messaging, and
+  repository `AGENTS.md` instructions.
+- **Cross-agent skills** support OpenAI Codex, Claude Code, Cursor, Gemini CLI,
+  GitHub Copilot, OpenCode, Cline, Windsurf, Roo Code, and other platforms
+  supported by the [`skills` ecosystem](https://skills.sh).
+
+## Codex Operations
+
+### Codex Log Monitor
+
+Start recurring, read-only runtime log monitoring with a Codex sub-agent. The
+child runs for at least one hour, reports new issues and immediately resumes
+monitoring, then asks the parent whether to continue at the one-hour boundary.
+If log authority is not supplied, it is resolved and documented through the
+governing `AGENTS.md` before the monitoring clock starts.
+[Documentation](skills/codex-log-monitor/README.md) ·
+[Skill file](skills/codex-log-monitor/SKILL.md).
+
+```bash
+npx skills add Mindgames/skills@codex-log-monitor -g
 ```
 
-# Agent GitHub Skills
-
-High-leverage GitHub skill workflows for AI agents that turn recurring issue, triage, and PR operations into fast, consistent execution.
+## GitHub Workflows
 
 ![Agent GitHub Skills](SCR-20260310-ffg.png)
 ![Agent GitHub Skills Detail](SCR-20260310-gi5.png)
-
-## Works With
-
-OpenAI Codex, Claude Code, Cursor, Gemini CLI, GitHub Copilot, OpenCode, Cline, Windsurf, Roo Code.
-
-Also supports any other agent platform supported by the `skills` ecosystem via [skills.sh](https://skills.sh) and the official [supported agent matrix](https://raw.githubusercontent.com/vercel-labs/skills/main/README.md).
-
-## Skills
 
 ### GitHub Pull Request
 Use when the user asks to create a pull request. Build a complete PR using best-practice structure with rich details on changes, verification, QA evidence, risks, and rollout notes. Include issue linkage and clear testing commands/results in the PR body. Skill file: [skills/github-pull-request/SKILL.md](skills/github-pull-request/SKILL.md).
