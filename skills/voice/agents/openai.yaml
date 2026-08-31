@@ -1,0 +1,4 @@
+interface:
+  display_name: "Voice"
+  short_description: "Coordinate voice work through Controller"
+  default_prompt: "Use $voice to coordinate this voice session through the active Controller."

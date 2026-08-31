@@ -1,0 +1,4 @@
+interface:
+  display_name: "Global Skill Doctor"
+  short_description: "Audit the complete installed skill portfolio"
+  default_prompt: "Use $global-skill-doctor to audit global, project, and plugin skills for duplicates, stale references, bloat, generated files, broken aliases, and helper syntax issues."

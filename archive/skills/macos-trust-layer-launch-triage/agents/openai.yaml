@@ -1,0 +1,4 @@
+interface:
+  display_name: "macOS Trust Triage"
+  short_description: "Diagnose Gatekeeper, syspolicyd, and app launch failures."
+  default_prompt: "Use $macos-trust-layer-launch-triage for this macOS app launch or Gatekeeper/syspolicyd incident."

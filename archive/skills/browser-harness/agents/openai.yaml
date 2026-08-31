@@ -1,0 +1,4 @@
+interface:
+  display_name: "Browser Harness"
+  short_description: "Control Chrome with Browser Use CDP"
+  default_prompt: "Use $browser-harness to open a visible Chrome tab, inspect the page, and interact with the site."

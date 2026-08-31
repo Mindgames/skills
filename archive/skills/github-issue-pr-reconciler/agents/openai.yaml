@@ -1,0 +1,4 @@
+interface:
+  display_name: "GitHub Issue/PR Reconciler"
+  short_description: "Close stale issues from merged PR evidence safely."
+  default_prompt: "Reconcile open issues against merged PR evidence. Start in discover mode, classify close_ready/link_only/needs_human_review, and apply closures only with explicit proof."

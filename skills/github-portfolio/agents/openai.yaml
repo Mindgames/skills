@@ -1,0 +1,4 @@
+interface:
+  display_name: "GitHub Portfolio"
+  short_description: "Reconcile issues and milestones across repositories."
+  default_prompt: "Use $github-portfolio to reconcile the requested GitHub issue and milestone scope."

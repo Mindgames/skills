@@ -1,0 +1,4 @@
+interface:
+  display_name: "Grais GitHub Issues"
+  short_description: "Create and manage Grais GitHub issues"
+  default_prompt: "Create or update a Grais GitHub issue with milestones and sub-issues."

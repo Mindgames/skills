@@ -1,0 +1,4 @@
+interface:
+  display_name: "AGENTSMD 2.2"
+  short_description: "Align AGENTS.md across repos from evidence"
+  default_prompt: "Use $agentsmd to align this repository, or from an operations worktree coordinate each verified sibling in its own Sol/high managed worktree task, open separate pull requests for meaningful deltas, and finish with holistic read-only subagent review."

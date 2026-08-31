@@ -1,0 +1,4 @@
+interface:
+  display_name: "Issue Execution Gate"
+  short_description: "Decide whether proposed work should proceed."
+  default_prompt: "Use $issue-execution-gate to decide whether this work should proceed and why."

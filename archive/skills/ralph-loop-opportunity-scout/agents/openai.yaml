@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ralph Loop Opportunity Scout"
+  short_description: "Find Ralph-loop opportunities in product stacks"
+  default_prompt: "Use $ralph-loop-opportunity-scout to identify and rank Ralph/autoresearch loop opportunities in our stack and propose an approval-gated pilot."

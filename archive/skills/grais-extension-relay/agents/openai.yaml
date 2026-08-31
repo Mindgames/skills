@@ -1,0 +1,4 @@
+interface:
+  display_name: "Grais Extension Relay"
+  short_description: "Control-map recipes for live Grais Chrome extension verification"
+  default_prompt: "Use $grais-extension-relay when the task needs exact Grais Chrome extension control recipes: relay host-tab evidence, legacy injected sidebar snippets, native side-panel Computer Use boundaries, runtime reset, reload recovery, logs, or Chrome stored-error inspection."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Deep Review"
+  short_description: "Find code, architecture, and maintainability risks."
+  default_prompt: "Use $deep-review to perform a findings-first review of this change."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent Eval Lifecycle Auditor"
+  short_description: "Audit agent evidence, evals, and release gates"
+  default_prompt: "Use $agent-eval-lifecycle-auditor to map this agent lifecycle, test its data and eval quality, define release gates, and prioritize evidence-backed fixes."

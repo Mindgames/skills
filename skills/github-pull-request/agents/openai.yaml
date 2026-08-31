@@ -1,4 +1,6 @@
 interface:
-  display_name: "Pull Request Create"
-  short_description: "Create well-structured pull requests with full summary, QA evidence, and deployment notes"
-  default_prompt: "Create a PR from the current branch using best-practice structure, including concise summary, test evidence, risks, rollback plan, and issue linkage."
+  display_name: "GitHub Pull Request"
+  short_description: "Create a pull request with the familiar name."
+  default_prompt: "Use $github-pull-request to create or reuse a pull request and stop before review resolution or merge."
+policy:
+  allow_implicit_invocation: false

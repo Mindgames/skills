@@ -1,0 +1,4 @@
+interface:
+  display_name: "Wrap"
+  short_description: "Ship, PR, clear review, merge, sync main"
+  default_prompt: "Use $wrap to commit and push changes, create the PR, resolve review and CI, merge only once clear, then switch to main and run $github-sync."

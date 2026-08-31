@@ -1,0 +1,4 @@
+interface:
+  display_name: "Git Sync"
+  short_description: "Safely return a repository to updated main"
+  default_prompt: "Use $git-sync to verify my branch is committed, switch to the main branch, and pull its remote updates."

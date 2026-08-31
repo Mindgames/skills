@@ -1,0 +1,4 @@
+interface:
+  display_name: "Goal: Self-Prompting Multi-Agent Goal"
+  short_description: "Coordinate goals with optional ledgers and verification"
+  default_prompt: "Use $self-prompting-multi-agent-goal to inspect current state, coordinate independent agent work, and synthesize an evidence-backed result with only the rigor the task needs."

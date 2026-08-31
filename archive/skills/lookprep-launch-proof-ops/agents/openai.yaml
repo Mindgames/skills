@@ -1,0 +1,4 @@
+interface:
+  display_name: "LookPrep Launch Proof Ops"
+  short_description: "Verify LookPrep launch, paid-flow, and visual proof"
+  default_prompt: "Use $lookprep-launch-proof-ops to triage LookPrep launch proof, rendered UI proof, issue intake, or paid-flow readiness."

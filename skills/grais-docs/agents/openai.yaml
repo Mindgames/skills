@@ -1,0 +1,4 @@
+interface:
+  display_name: "Grais Docs"
+  short_description: "Search and summarize Grais docs"
+  default_prompt: "Use $grais-docs to find the relevant Grais documentation pages and summarize the answer with source paths."

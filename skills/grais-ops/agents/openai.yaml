@@ -1,0 +1,4 @@
+interface:
+  display_name: "Grais Ops"
+  short_description: "Route Grais operations through owning evidence."
+  default_prompt: "Use $grais-ops to establish authority and complete this Grais operation safely."

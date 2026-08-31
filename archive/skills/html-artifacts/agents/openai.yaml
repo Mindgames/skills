@@ -1,0 +1,4 @@
+interface:
+  display_name: "HTML Artifacts"
+  short_description: "Purpose-written HTML artifacts"
+  default_prompt: "Use $html-artifacts to create a purpose-written, human-readable HTML artifact for this repo."

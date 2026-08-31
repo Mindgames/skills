@@ -1,0 +1,6 @@
+interface:
+  display_name: "Wrap"
+  short_description: "Ship, monitor review, merge when clear, and sync."
+  default_prompt: "Use $wrap to wait while eyes marks active review, resolve findings after eyes is removed, require the PR to be out of draft, then merge once every gate is clear and sync the base branch."
+policy:
+  allow_implicit_invocation: false

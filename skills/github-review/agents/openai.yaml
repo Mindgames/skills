@@ -1,0 +1,4 @@
+interface:
+  display_name: "GitHub Review"
+  short_description: "Audit pull requests, resolve feedback, and stabilize CI."
+  default_prompt: "Use $github-review to inspect this pull request and perform only the authorized review actions."

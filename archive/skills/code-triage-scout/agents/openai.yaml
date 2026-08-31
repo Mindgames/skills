@@ -1,0 +1,4 @@
+interface:
+  display_name: "Code Triage Scout"
+  short_description: "Evidence-backed behavior and structure triage"
+  default_prompt: "Use $code-triage-scout to inspect the connected code around my current branch changes or pointed paths. Choose behavior-triage or structural-audit mode, use bounded sub-agents for non-trivial scope, and return severity-ranked evidence, ownership, blast radius, verification, and next actions."

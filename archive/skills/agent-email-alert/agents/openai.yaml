@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent Email Alert"
+  short_description: "Send urgent agent issue alerts by email"
+  default_prompt: "Send a major issue alert email with a clear subject, severity, evidence, and next action."
