@@ -1,0 +1,6 @@
+interface:
+  display_name: "Party"
+  short_description: "Coordinate Luna and Terra workers from issue to PR."
+  default_prompt: "Use $party to plan this approved repository task, coordinate Luna and Terra implementation workers, integrate and verify their work, and deliver a merge-ready pull request."
+policy:
+  allow_implicit_invocation: false

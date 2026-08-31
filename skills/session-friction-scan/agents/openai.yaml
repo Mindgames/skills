@@ -1,0 +1,4 @@
+interface:
+  display_name: "Session Friction Scan"
+  short_description: "Find repeated session friction with runtime-only evidence"
+  default_prompt: "Use $session-friction-scan to scan recent Codex sessions for repeated runtime or skill friction and recommend the smallest evidence-backed fix."

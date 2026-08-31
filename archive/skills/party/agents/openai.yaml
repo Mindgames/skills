@@ -1,0 +1,4 @@
+interface:
+  display_name: "Party"
+  short_description: "End-to-end GitHub issue-to-PR driver"
+  default_prompt: "Use $party to take this repo task from clean sync through merge-ready PR."

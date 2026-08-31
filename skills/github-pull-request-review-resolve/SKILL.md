@@ -1,109 +1,39 @@
 ---
 name: github-pull-request-review-resolve
-description: "Deeply audit a GitHub pull request, analyze review comments and threads, apply legitimate fixes, resolve addressed review threads, and repair failing CI/build checks. Use when asked to handle PR review feedback, close out reviewer comments, or fix failing PR checks before merge."
+description: Compatibility entrypoint for explicit $github-pull-request-review-resolve invocations. Treat an eyes reaction on the initial PR post as active review, wait until it is removed, then apply legitimate new PR fixes, resolve current review threads, and stabilize checks through github-review review-resolve mode. Thumbs-up or no reaction is non-blocking. Report merge readiness but never merge.
 ---
 
-# GitHub Pull Request Review & Resolve
+# GitHub Pull Request Review Resolve
 
-## Workflow
+Preserve the previous explicit skill name without duplicating its workflow.
 
-1. Confirm PR context and access.
-- Run `gh auth status`.
-- Identify PR number from user input or current branch with `gh pr view --json number,url,headRefName,baseRefName,reviewDecision`.
-- Stop and report clearly if no PR is associated with the branch.
-
-2. Collect full review and check signal before changing code.
-- Read PR metadata:
-  - `gh pr view <pr> --json number,title,url,headRefName,baseRefName,reviewDecision,mergeStateStatus,statusCheckRollup,files`
-- Read top-level discussion:
-  - `gh pr view <pr> --comments`
-- Read inline review comments (including resolved/outdated context):
-  - `gh api repos/{owner}/{repo}/pulls/<pr>/comments --paginate`
-- Read review threads and unresolved state via GraphQL:
-  - First resolve owner/repo:
-    - `OWNER_REPO=$(gh repo view --json owner,name -q '.owner.login + "/" + .name')`
-    - `OWNER=${OWNER_REPO%/*}`
-    - `REPO=${OWNER_REPO#*/}`
-  - Then query:
-
-```bash
-gh api graphql -F owner="$OWNER" -F repo="$REPO" -F number=<pr> -f query='query($owner:String!,$repo:String!,$number:Int!){
-  repository(owner:$owner,name:$repo){
-    pullRequest(number:$number){
-      reviewThreads(first:100){
-        nodes{
-          id
-          isResolved
-          isOutdated
-          comments(first:20){
-            nodes{
-              author{login}
-              body
-              path
-              line
-              url
-            }
-          }
-        }
-      }
-    }
-  }
-}'
-```
-
-3. Audit each reviewer point deeply before deciding action.
-- Classify each point as one of:
-  - `legitimate`: reproducible defect, correctness risk, security risk, regression risk, or clear maintainability issue.
-  - `partially legitimate`: valid concern but proposed fix needs a different implementation.
-  - `not legitimate`: preference-only or based on stale/misread context.
-- Verify against current diff and base branch; do not assume a comment is still valid if code changed.
-- Reproduce behavior with targeted local commands where possible.
-
-4. Apply fixes for legitimate points.
-- Make minimal, robust code changes that solve root cause.
-- Add/update tests when behavior changes.
-- Keep changes scoped to reviewed feedback and failing checks.
-- Run relevant local validation commands and record exact commands and results.
-- Commit and push updates to the PR branch.
-
-5. Fix failing build/check errors on the PR.
-- List check outcomes:
-  - `gh pr checks <pr> --json name,bucket,state,workflow,link`
-- For failed checks, inspect logs:
-  - `gh run list --branch "$(gh pr view <pr> --json headRefName -q .headRefName)" --limit 20`
-  - `gh run view <run-id> --log-failed`
-- Reproduce the failing step locally whenever possible, implement a fix, rerun local validation, and push.
-- If a failure cannot be reproduced locally, document evidence from CI logs and propose the smallest safe remediation.
-
-6. Resolve review threads only when they are actually addressed.
-- Reply with what changed and why (include file/behavior evidence).
-- Resolve thread only after fix is pushed and verified.
-- Use GraphQL mutation when resolution is supported:
-
-```bash
-gh api graphql -F threadId='<thread-id>' -f query='mutation($threadId:ID!){
-  resolveReviewThread(input:{threadId:$threadId}){
-    thread{isResolved}
-  }
-}'
-```
-
-- If a comment is `not legitimate`, respond respectfully with evidence and do not silently resolve without maintainer alignment.
-
-7. Report completion clearly.
-- Provide:
-  - PR link
-  - fixed review points
-  - unresolved/contested points with rationale
-  - checks fixed and current check status
-  - residual risks or blockers
-- Ask what to prioritize next in review.
-
-## Hard Rules
-
-- Never merge a PR automatically; merge only when the user explicitly instructs it.
-- Never resolve a review thread without a pushed fix or explicit evidence-based rationale.
-- Never claim checks are fixed without showing exact verification commands and outcomes.
-- Never force-push, rebase, or rewrite PR history unless explicitly instructed.
-- Never dismiss reviewer feedback without documenting the technical reasoning.
-- Never leak secrets, tokens, or internal-only URLs in comments or PR updates.
+1. Read and follow [GitHub Review](../github-review/SKILL.md).
+2. Load its [review-resolve mode](../github-review/references/review-resolve-mode.md).
+3. Treat this invocation as authority to implement legitimate feedback, push
+   verified fixes, reply with evidence, resolve addressed threads, and repair
+   CI until the pull request is green or genuinely blocked.
+4. Inspect the initial PR post, not the latest comment. Read the root
+   pull-request reactions through GitHub's issue reactions API. Any `eyes`
+   (`👀`) reaction on that post means review is active and blocks completion
+   or merge readiness. Do not add, remove, or replace reactions yourself.
+5. While `👀` exists, do not merge or declare the pull request ready. Keep
+   polling the initial-post reactions until every `👀` reaction is gone. Do
+   not treat waiting for `👀` removal as a terminal blocker or exit solely
+   because review is still active.
+6. Once `👀` is gone, immediately refresh the current, non-outdated review
+   threads, top-level and inline feedback, PR head, and checks. Verify every new
+   finding against the current head; fix, validate, commit, and push valid
+   findings. After a verified fix reaches the current PR head, reply on its
+   specific inline thread with commit and validation evidence, resolve it in
+   the same cycle, and refresh to confirm resolution. If the agent disagrees
+   with a suggestion, reply with evidence on that specific thread and leave it
+   unresolved for reviewer or maintainer disposition.
+7. After every push, review event, thread resolution, or check transition,
+   return to the reaction check before evaluating readiness. If `👀` appears
+   again, resume waiting until it is removed, then refresh and process all new
+   findings again.
+8. Complete and report the pull request as ready to merge only when a fresh
+   snapshot shows no `👀`, no unresolved current review thread, and no failing
+   or pending required check. A `+1` (`👍`) reaction or no reaction is
+   non-blocking when every other gate is clear.
+9. Never merge. Merging remains a separate explicit authorization boundary.

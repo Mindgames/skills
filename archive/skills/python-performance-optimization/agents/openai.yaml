@@ -1,0 +1,4 @@
+interface:
+  display_name: "Python Performance Optimization"
+  short_description: "Profile Python bottlenecks and prove improvements"
+  default_prompt: "Use $python-performance-optimization to establish a reproducible baseline, profile the real bottleneck, and verify a root-cause improvement."

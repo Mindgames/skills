@@ -1,0 +1,3 @@
+interface:
+  display_name: "Controller Default Routing"
+  short_description: "Route task coordination through Controller"

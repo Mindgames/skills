@@ -1,0 +1,4 @@
+interface:
+  display_name: "GitHub Pull Request QA"
+  short_description: "Split agent and human PR QA clearly"
+  default_prompt: "Use $github-pull-request-qa to prepare a clear PR QA comment that separates agent-runnable checks from human-only steps."

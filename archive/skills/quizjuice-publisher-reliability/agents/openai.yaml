@@ -1,0 +1,4 @@
+interface:
+  display_name: "QuizJuice Publisher Reliability"
+  short_description: "Triage QuizJuice publishing and comment action channels"
+  default_prompt: "Use $quizjuice-publisher-reliability to investigate a QuizJuice posting-count, publisher reliability, or comment action-channel failure."

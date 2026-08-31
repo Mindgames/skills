@@ -1,0 +1,4 @@
+interface:
+  display_name: "Grais ADR"
+  short_description: "Work with Grais architecture decisions"
+  default_prompt: "Use $grais-adr to create or update a Grais ADR with source-backed evidence."

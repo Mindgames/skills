@@ -1,0 +1,4 @@
+interface:
+  display_name: "GitHub Delivery"
+  short_description: "Safely deliver repository changes through GitHub."
+  default_prompt: "Use $github-delivery to deliver the approved local change through the requested GitHub boundary."

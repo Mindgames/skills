@@ -1,0 +1,4 @@
+interface:
+  display_name: "Issue Deep Audit"
+  short_description: "Autonomous issue audit and decomposition"
+  default_prompt: "Use $issue-deep-audit to audit this task or issue in read-only mode, challenge weak framing, prefer native repo and GitHub evidence, use sub-agents for evidence, freshness research, and critic passes, and invoke $research-ops when current external changes or new capabilities could affect the issue boundaries."

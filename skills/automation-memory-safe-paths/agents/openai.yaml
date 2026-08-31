@@ -1,0 +1,4 @@
+interface:
+  display_name: "Automation Memory Paths"
+  short_description: "Resolve safe Codex automation paths before a recurring run"
+  default_prompt: "Use $automation-memory-safe-paths to resolve the automation directory and memory path before touching automation state."

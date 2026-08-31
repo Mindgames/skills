@@ -1,0 +1,4 @@
+interface:
+  display_name: "Codex Review"
+  short_description: "Run Codex review as a closeout check for dirty work or PR branches"
+  default_prompt: "Use $codex-review to run a Codex code review closeout, verify any findings against the real code, and rerun focused checks after accepted fixes."

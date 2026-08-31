@@ -1,4 +1,6 @@
 interface:
-  display_name: "Github Pull Request Review & Resolve"
-  short_description: "Audit PR feedback, apply valid fixes, and repair CI failures"
-  default_prompt: "Use $github-pull-request-review-resolve to audit this PR review feedback, apply valid fixes, and resolve build/check failures without merging."
+  display_name: "GitHub Pull Request Review Resolve"
+  short_description: "Clear PR feedback and CI without merging."
+  default_prompt: "Use $github-pull-request-review-resolve to wait while eyes marks active review, process findings after eyes is removed, stabilize CI, and report merge readiness without merging."
+policy:
+  allow_implicit_invocation: false

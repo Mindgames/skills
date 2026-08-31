@@ -1,0 +1,4 @@
+interface:
+  display_name: "Chronicle"
+  short_description: "Inspect recent screen history when enabled"
+  default_prompt: "Use $chronicle to inspect recent screen context only when the request needs Chronicle and the preconditions are satisfied."

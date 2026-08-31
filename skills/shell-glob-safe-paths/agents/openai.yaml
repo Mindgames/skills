@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shell Glob Safe Paths"
+  short_description: "Prevent zsh glob path failures"
+  default_prompt: "Use $shell-glob-safe-paths to rewrite shell commands containing bracketed paths, query strings, wildcards, spaces, or selector snippets."

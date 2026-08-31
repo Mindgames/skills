@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Skill Audit"
+  short_description: "Audit project history against skill coverage"
+  default_prompt: "Use $project-skill-audit to compare recurring project workflows with current skills and rank evidence-backed updates, merges, retirements, or additions."

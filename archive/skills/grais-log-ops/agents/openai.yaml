@@ -1,0 +1,4 @@
+interface:
+  display_name: "Grais Log Ops"
+  short_description: "Route Grais log and live-extension evidence surfaces"
+  default_prompt: "Use $grais-log-ops for bounded Grais Loki/compose/extension log commands and source-boundary routing without loading the full extension control catalog."

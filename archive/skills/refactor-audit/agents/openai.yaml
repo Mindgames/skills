@@ -1,0 +1,4 @@
+interface:
+  display_name: "Refactor Audit"
+  short_description: "Behavior-safe JS, TS, and Python refactoring"
+  default_prompt: "Use $refactor-audit to audit this JS/TS/Python code for high-value refactor seams, preserve behavior and public contracts, and validate any requested changes with focused project-native checks."

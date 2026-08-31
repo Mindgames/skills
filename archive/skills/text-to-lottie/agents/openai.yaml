@@ -1,0 +1,4 @@
+interface:
+  display_name: "Text to Lottie"
+  short_description: "Author and render-check Skottie Lottie files"
+  default_prompt: "Use $text-to-lottie to create or fix a concise Lottie JSON animation and verify representative rendered frames in the official player."

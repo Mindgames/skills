@@ -1,0 +1,4 @@
+interface:
+  display_name: "HTML Reports"
+  short_description: "Create polished HTML artifacts and research reports."
+  default_prompt: "Use $html-research-reports to create a shareable HTML report from this evidence."

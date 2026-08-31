@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agent Browser Relay</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b0b0c;
+        --panel: #131416;
+        --panel-2: #181a1d;
+        --line: #2a2d31;
+        --line-2: #3a3e44;
+        --text: #f3f4f6;
+        --muted: #9aa0a6;
+        --muted-2: #6b7280;
+        font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--text);
+        overflow-x: hidden;
+      }
+
+      .wrap {
+        width: min(100%, 760px);
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 24px 18px 40px;
+        display: grid;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .panel {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--panel);
+        padding: 16px;
+        min-width: 0;
+        overflow: hidden;
+      }
+
+      .topbar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: baseline;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      h1,
+      h2 {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: 18px;
+        font-weight: 600;
+      }
+
+      h2 {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+
+      .version,
+      .muted,
+      .list,
+      .statusText {
+        color: var(--muted);
+      }
+
+      .version,
+      .muted,
+      .list,
+      code {
+        font-size: 12px;
+      }
+
+      .statusRow {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: flex-start;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .statusPill {
+        flex: 0 0 auto;
+        min-width: 74px;
+        padding: 6px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--line-2);
+        background: #0f1012;
+        color: var(--text);
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        text-align: center;
+      }
+
+      .statusText {
+        line-height: 1.4;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .info {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--panel-2);
+        padding: 12px;
+        min-width: 0;
+      }
+
+      .infoLabel {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--muted-2);
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .infoValue {
+        font-size: 12px;
+        line-height: 1.4;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
+      ol {
+        margin: 8px 0 0;
+        padding-left: 18px;
+      }
+
+      li {
+        margin: 4px 0;
+        line-height: 1.45;
+      }
+
+      pre {
+        margin: 0;
+        padding: 12px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: var(--panel-2);
+        min-width: 0;
+        overflow: hidden;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        white-space: inherit;
+      }
+
+      a {
+        color: var(--text);
+      }
+
+      @media (max-width: 640px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <section class="panel">
+        <div class="topbar">
+          <h1>Agent Browser Relay</h1>
+          <div class="version">v0.0.11</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="statusRow">
+          <div id="statusPill" class="statusPill">Checking</div>
+          <div id="status" class="statusText">Checking relay status…</div>
+        </div>
+      </section>
+
+      <section class="grid">
+        <div class="info">
+          <span class="infoLabel">Attached tabs</span>
+          <div id="heroLease" class="infoValue">Waiting for relay state…</div>
+        </div>
+        <div class="info">
+          <span class="infoLabel">Connected relays</span>
+          <div id="heroRoute" class="infoValue">Waiting for relay state…</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Operator flow</h2>
+        <ol class="list">
+          <li>Start relay.</li>
+          <li>Open popup once.</li>
+          <li>Run <code>npm run extension:status -- --port "18793" --wait-for-connected --connected-timeout-ms 120000</code>.</li>
+          <li>Attach the target tab for existing-tab workflows, or enable background-tab creation for first-tab workflows.</li>
+          <li>Run <code>npm run relay:status -- --all --status-timeout-ms 3000</code> and choose an attached tab that is not already leased.</li>
+          <li>Run <code>npm run relay:doctor -- --port "18793" --tab-id "&lt;TAB_ID&gt;" --json</code> for an attached tab, or <code>npm run relay:doctor -- --port "18793" --require-target-create --json</code> before creating the first agent tab.</li>
+          <li>If doctor says the tab is leased elsewhere, wait for that session to release it or pick another attached tab.</li>
+        </ol>
+      </section>
+
+      <section class="panel">
+        <h2>Agent prompt</h2>
+        <pre><code>Use Agent Browser Relay on my attached Chrome tab. Resolve the tab ID from relay status, run `npm run relay:doctor -- --port "18793" --tab-id "&lt;TAB_ID&gt;" --json`, and only then return a concise summary with the most important links.</code></pre>
+        <pre><code>Use Agent Browser Relay on my attached Chrome tab. Resolve the tab ID from relay status, make sure it is not already leased by another session, run `npm run relay:doctor -- --port "18793" --tab-id "&lt;TAB_ID&gt;" --json`, and only then return a concise summary with the most important links.</code></pre>
+      </section>
+
+      <section class="panel">
+        <h2>Links</h2>
+        <div class="muted">
+          <a href="https://github.com/Mindgames/Agent-browser-relay" target="_blank" rel="noreferrer">Project guide</a>
+        </div>
+      </section>
+
+      <script type="module" src="options.js"></script>
+    </div>
+  </body>
+</html>

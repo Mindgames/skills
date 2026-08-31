@@ -1,0 +1,3 @@
+interface:
+  display_name: "Subagent Orchestration"
+  short_description: "Delegate independent work to focused subagents"

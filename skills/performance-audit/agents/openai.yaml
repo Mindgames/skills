@@ -1,0 +1,4 @@
+interface:
+  display_name: "Performance Audit"
+  short_description: "Parallel audit to issue workflow"
+  default_prompt: "Use $performance-audit to run a full performance review and turn the real bottlenecks into GitHub issues."

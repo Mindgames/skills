@@ -1,0 +1,4 @@
+interface:
+  display_name: "Research Ops"
+  short_description: "Adaptive research across web, docs, code, browser, and social"
+  default_prompt: "Use $research-ops to identify the research target, choose the right tool mix, gather only enough evidence, and return a compact sourced answer."
